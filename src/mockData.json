@@ -1,0 +1,270 @@
+{
+  "products": [
+    {
+      "id": "1",
+      "sku": "CDV-2.5M",
+      "name": "Dây điện đôi Cadivi 2x2.5 (cắt lẻ)",
+      "category": "Thiết bị điện",
+      "unit": "Mét",
+      "price": 12000,
+      "price2": 10500,
+      "cost": 9000,
+      "stock": 500,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "2",
+      "sku": "CDV-1.5M",
+      "name": "Dây điện đôi Cadivi 2x1.5 (cắt lẻ)",
+      "category": "Thiết bị điện",
+      "unit": "Mét",
+      "price": 8000,
+      "price2": 7000,
+      "cost": 6000,
+      "stock": 600,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "3",
+      "sku": "PVC-21M",
+      "name": "Ống nhựa PVC Tiền Phong phi 21 (cắt lẻ)",
+      "category": "Thiết bị nước",
+      "unit": "Mét",
+      "price": 9000,
+      "price2": 8000,
+      "cost": 6500,
+      "stock": 300,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "4",
+      "sku": "PVC-27M",
+      "name": "Ống nhựa PVC Tiền Phong phi 27 (cắt lẻ)",
+      "category": "Thiết bị nước",
+      "unit": "Mét",
+      "price": 13000,
+      "price2": 11500,
+      "cost": 9500,
+      "stock": 250,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "5",
+      "sku": "SON-CT",
+      "name": "Sơn chống thấm Kova CT-11A (chiết lẻ)",
+      "category": "Vật tư phụ",
+      "unit": "Kg",
+      "price": 115000,
+      "price2": 105000,
+      "cost": 88000,
+      "stock": 45.5,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "6",
+      "sku": "CAT6-M",
+      "name": "Cáp mạng UTP Cat6 CommScope (cắt lẻ)",
+      "category": "Thiết bị điện",
+      "unit": "Mét",
+      "price": 10000,
+      "price2": 8500,
+      "cost": 6800,
+      "stock": 305,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "7",
+      "sku": "PLP-LED12",
+      "name": "Bóng đèn LED Philips 12W E27",
+      "category": "Thiết bị điện",
+      "unit": "Cái",
+      "price": 65000,
+      "price2": 58000,
+      "cost": 42000,
+      "stock": 120,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "8",
+      "sku": "PNS-OCAM",
+      "name": "Ổ cắm điện đôi âm tường Panasonic",
+      "category": "Thiết bị điện",
+      "unit": "Cái",
+      "price": 85000,
+      "price2": 78000,
+      "cost": 60000,
+      "stock": 85,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "9",
+      "sku": "PNS-CTAK",
+      "name": "Công tắc điện Panasonic mặt vuông",
+      "category": "Thiết bị điện",
+      "unit": "Cái",
+      "price": 35000,
+      "price2": 30000,
+      "cost": 22000,
+      "stock": 150,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "10",
+      "sku": "LIOA-4L",
+      "name": "Ổ cắm điện Lioa 4 lỗ dây 3m",
+      "category": "Thiết bị điện",
+      "unit": "Cái",
+      "price": 150000,
+      "price2": 135000,
+      "cost": 110000,
+      "stock": 40,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "11",
+      "sku": "INX-VSEN",
+      "name": "Vòi sen tắm nóng lạnh Inax LFV-11A",
+      "category": "Thiết bị nước",
+      "unit": "Bộ",
+      "price": 1450000,
+      "price2": 1350000,
+      "cost": 1150000,
+      "stock": 12,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "12",
+      "sku": "BKN-01",
+      "name": "Băng keo non quấn ống nước Tombo",
+      "category": "Phụ kiện",
+      "unit": "Cuộn",
+      "price": 5000,
+      "price2": 4000,
+      "cost": 2500,
+      "stock": 500,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "13",
+      "sku": "ASK-KIM",
+      "name": "Kìm cắt dây điện Asaki 6 inch",
+      "category": "Dụng cụ",
+      "unit": "Cái",
+      "price": 120000,
+      "price2": 110000,
+      "cost": 85000,
+      "stock": 30,
+      "link": "",
+      "available": true
+    },
+    {
+      "id": "14",
+      "sku": "KGT-TVIT",
+      "name": "Tua vít bake 4 cạnh Kingtony",
+      "category": "Dụng cụ",
+      "unit": "Cái",
+      "price": 45000,
+      "price2": 40000,
+      "cost": 30000,
+      "stock": 50,
+      "link": "",
+      "available": true
+    }
+  ],
+  "customers": [
+    {
+      "id": "1",
+      "name": "Khách lẻ",
+      "phone": "",
+      "address": "",
+      "debt": 0
+    },
+    {
+      "id": "2",
+      "name": "Nguyễn Văn A",
+      "phone": "0909123456",
+      "address": "123 Đường Tỉnh Lộ 8, Củ Chi, TP.HCM",
+      "debt": 450000
+    },
+    {
+      "id": "3",
+      "name": "Trần Thị Bình",
+      "phone": "0912345678",
+      "address": "45 Khu phố 3, TT. Củ Chi, TP.HCM",
+      "debt": 0
+    },
+    {
+      "id": "4",
+      "name": "Đội thi công điện nước Minh Tâm",
+      "phone": "0988777666",
+      "address": "88 Quốc lộ 22, Củ Chi, TP.HCM",
+      "debt": 2350000
+    }
+  ],
+  "invoices": [
+    {
+      "IDHoaDon": 101,
+      "MaHoaDon": "HD-83921",
+      "NgayHDStr": "2026-12-10",
+      "GioHDStr": "15:30:00",
+      "PTKhuyenMai": 0.0,
+      "TienKhuyenMai": 0.0,
+      "GhiChu": "Giao hàng tận nơi",
+      "IDKhachHang": "2",
+      "TenKhachHang": "Nguyễn Văn A",
+      "DienThoaiKH": "0909123456",
+      "TongTien": 330000.0
+    },
+    {
+      "IDHoaDon": 102,
+      "MaHoaDon": "HD-48210",
+      "NgayHDStr": "2026-12-11",
+      "GioHDStr": "10:15:00",
+      "PTKhuyenMai": 0.0,
+      "TienKhuyenMai": 0.0,
+      "GhiChu": "Mua trực tiếp tại quầy",
+      "IDKhachHang": "1",
+      "TenKhachHang": "Khách lẻ",
+      "DienThoaiKH": "",
+      "TongTien": 308750.0
+    },
+    {
+      "IDHoaDon": 103,
+      "MaHoaDon": "HD-99104",
+      "NgayHDStr": "2026-12-12",
+      "GioHDStr": "09:05:00",
+      "PTKhuyenMai": 0.0,
+      "TienKhuyenMai": 0.0,
+      "GhiChu": "Test số lượng thập phân",
+      "IDKhachHang": "4",
+      "TenKhachHang": "Đội thi công điện nước Minh Tâm",
+      "DienThoaiKH": "0988777666",
+      "TongTien": 204000.0
+    }
+  ],
+  "invoiceDetails": {
+    "101": [
+      { "id": 1, "productId": 10, "productName": "Ổ cắm điện Lioa 4 lỗ dây 3m", "unit": "Cái", "quantity": 2, "price": 150000, "discount": 0, "total": 300000 },
+      { "id": 2, "productId": 1, "productName": "Dây điện đôi Cadivi 2x2.5 (cắt lẻ)", "unit": "Mét", "quantity": 2.5, "price": 12000, "discount": 0, "total": 30000 }
+    ],
+    "102": [
+      { "id": 3, "productId": 7, "productName": "Bóng đèn LED Philips 12W E27", "unit": "Cái", "quantity": 5, "price": 65000, "discount": 5, "total": 308750 }
+    ],
+    "103": [
+      { "id": 4, "productId": 5, "productName": "Sơn chống thấm Kova CT-11A (chiết lẻ)", "unit": "Kg", "quantity": 1.5, "price": 115000, "discount": 0, "total": 172500 },
+      { "id": 5, "productId": 3, "productName": "Ống nhựa PVC Tiền Phong phi 21 (cắt lẻ)", "unit": "Mét", "quantity": 3.5, "price": 9000, "discount": 0, "total": 31500 }
+    ]
+  }
+}

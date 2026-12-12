@@ -80,3 +80,16 @@ export const getDisplayImageLink = (url: string | undefined): string => {
   }
   return url;
 };
+
+export const isDecimalDraft = (raw: string): boolean => {
+  return /^\d*([.,]\d*)?$/.test(raw.trim());
+};
+
+export const parsePositiveDecimal = (raw: string): number | null => {
+  const normalized = raw.trim().replace(',', '.');
+  if (!normalized || normalized === '.') return null;
+  if (!/^\d*\.?\d*$/.test(normalized)) return null;
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return num;
+};

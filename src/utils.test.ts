@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { removeAccents, getFormattedDate, getFormattedTime, removeVietnameseTones, formatVND } from './utils';
+import { removeAccents, getFormattedDate, getFormattedTime, removeVietnameseTones, formatVND, isDecimalDraft, parsePositiveDecimal } from './utils';
 
 describe('utils', () => {
   it('removeAccents should remove standard diacritics', () => {
@@ -29,5 +29,32 @@ describe('utils', () => {
     const date = new Date();
     date.setHours(14, 5, 0); // 14:05
     expect(getFormattedTime(date)).toBe('14:05');
+  });
+
+  it('isDecimalDraft should allow partial decimal inputs', () => {
+    expect(isDecimalDraft('')).toBe(true);
+    expect(isDecimalDraft('0')).toBe(true);
+    expect(isDecimalDraft('0.')).toBe(true);
+    expect(isDecimalDraft('0,')).toBe(true);
+    expect(isDecimalDraft('0.5')).toBe(true);
+    expect(isDecimalDraft('1,25')).toBe(true);
+    expect(isDecimalDraft('-1')).toBe(false);
+    expect(isDecimalDraft('1.2.3')).toBe(false);
+    expect(isDecimalDraft('abc')).toBe(false);
+  });
+
+  it('parsePositiveDecimal should parse positive decimals and reject zero or invalid values', () => {
+    expect(parsePositiveDecimal('0.5')).toBe(0.5);
+    expect(parsePositiveDecimal('0,5')).toBe(0.5);
+    expect(parsePositiveDecimal('1.25')).toBe(1.25);
+    expect(parsePositiveDecimal('2')).toBe(2);
+    expect(parsePositiveDecimal('1.')).toBe(1);
+    expect(parsePositiveDecimal('0')).toBeNull();
+    expect(parsePositiveDecimal('0.0')).toBeNull();
+    expect(parsePositiveDecimal('0.')).toBeNull();
+    expect(parsePositiveDecimal('.')).toBeNull();
+    expect(parsePositiveDecimal('')).toBeNull();
+    expect(parsePositiveDecimal('-2')).toBeNull();
+    expect(parsePositiveDecimal('abc')).toBeNull();
   });
 });

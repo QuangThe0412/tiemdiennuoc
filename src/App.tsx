@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Product, CartItem } from "./types";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
-import { removeAccents, formatVND, getFormattedDate, getFormattedTime, isRetailCustomer, getDisplayImageLink } from './utils';
+import { removeAccents, formatVND, getFormattedDate, getFormattedTime, isRetailCustomer, getDisplayImageLink, isDecimalDraft, parsePositiveDecimal } from './utils';
 import { formatReceiptForNetworkPrinter, getLabelPreviewText, formatLabelForNetworkPrinter } from './printerServices';
+import mockData from './mockData.json';
 
 const isTauri = typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__ !== undefined;
 
@@ -60,54 +61,24 @@ const tauriInvoke = async (cmd: string, args: any = {}): Promise<any> => {
     console.log("Mock network print to IP:", args.ip, "Payload:\n", args.payload);
     return `Gửi lệnh in thành công tới ${args.ip} (giả lập trình duyệt)`;
   }
-  if (cmd === "fetch_invoices_db") {
-    const mockInvoices = [
-      {
-        IDHoaDon: 101,
-        MaHoaDon: "HD-83921",
-        NgayHDStr: "2026-05-22",
-        GioHDStr: "15:30:00",
-        PTKhuyenMai: 0.0,
-        TienKhuyenMai: 0.0,
-        GhiChu: "Giao hàng tận nơi",
-        IDKhachHang: 1,
-        TenKhachHang: "Nguyễn Văn A",
-        DienThoaiKH: "0909123456",
-        TongTien: 450000.0
-      },
-      {
-        IDHoaDon: 102,
-        MaHoaDon: "HD-48210",
-        NgayHDStr: "2026-05-23",
-        GioHDStr: "10:15:00",
-        PTKhuyenMai: 5.0,
-        TienKhuyenMai: 25000.0,
-        GhiChu: "Mua trực tiếp tại quầy",
-        IDKhachHang: 2,
-        TenKhachHang: "Khách lẻ",
-        DienThoaiKH: "",
-        TongTien: 500000.0
-      }
-    ];
-    // Filter the mock data
-    const filtered = mockInvoices.filter(h => {
-      const matchCust = !args.customerQuery || h.TenKhachHang.toLowerCase().includes(args.customerQuery.toLowerCase());
+  if (import.meta.env.DEV && cmd === "fetch_products_db") {
+    return JSON.stringify(mockData.products);
+  }
+  if (import.meta.env.DEV && cmd === "fetch_customers_db") {
+    return JSON.stringify(mockData.customers);
+  }
+  if (import.meta.env.DEV && cmd === "fetch_invoices_db") {
+    const filtered = mockData.invoices.filter(h => {
+      const matchCust = !args.customerQuery || h.TenKhachHang.toLowerCase().includes(args.customerQuery.toLowerCase()) || (h.DienThoaiKH || "").includes(args.customerQuery);
+      const matchCode = !args.invoiceCodeQuery || h.MaHoaDon.toLowerCase().includes(args.invoiceCodeQuery.toLowerCase());
       const matchDate = h.NgayHDStr >= args.fromDate && h.NgayHDStr <= args.toDate;
-      return matchCust && matchDate;
+      return matchCust && matchCode && matchDate;
     });
     return JSON.stringify(filtered);
   }
-  if (cmd === "fetch_invoice_details_db") {
-    const mockDetails: Record<number, any[]> = {
-      101: [
-        { id: 1, productId: 1, productName: "Ổ cắm điện Lioa 4 lỗ", unit: "Cái", quantity: 2, price: 150000, discount: 0, total: 300000 },
-        { id: 2, productId: 2, productName: "Dây điện Cadivi 2.5", unit: "Mét", quantity: 15, price: 10000, discount: 0, total: 150000 }
-      ],
-      102: [
-        { id: 3, productId: 3, productName: "Bóng đèn LED Philips 12W", unit: "Cái", quantity: 5, price: 100000, discount: 5, total: 475000 }
-      ]
-    };
-    return JSON.stringify(mockDetails[args.invoiceId] || []);
+  if (import.meta.env.DEV && cmd === "fetch_invoice_details_db") {
+    const details = (mockData.invoiceDetails as Record<string, any[]>)[String(args.invoiceId)] || [];
+    return JSON.stringify(details);
   }
   if (cmd === "save_invoice_db") {
     console.log("Mock saved invoice:", args);
@@ -327,6 +298,7 @@ function App() {
 
   // Selection state for upper grid
   const [selectedCartIndex, setSelectedCartIndex] = useState<number | null>(null);
+  const [editingQty, setEditingQty] = useState<{ index: number; value: string } | null>(null);
 
   const lastEscPress = useRef<number>(0);
 
@@ -534,10 +506,35 @@ function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeTab, selectedCartIndex, editingProduct, isSystemModalOpen, isCustomerModalOpen, isPayDebtModalOpen, isAddDebtModalOpen, isPendingModalOpen, isCheckoutModalOpen, cart, invoiceNo, selectedCustomer, posNotes, customers, customAlert, customConfirm, productToDelete, imageEditProduct, products, showAlert]);
+  const applyCustomers = (list: Customer[]) => {
+    setCustomers(list);
+    if (list.length > 0) {
+      setSelectedCustomer(prev => {
+        const exists = list.find(c => c.id === prev.id);
+        if (exists) {
+          setCustomerSearchQuery(exists.name);
+          return exists;
+        }
+        setCustomerSearchQuery(list[0].name);
+        return list[0];
+      });
+    }
+  };
+
+  const applyMockData = () => {
+    setProducts(mockData.products);
+    applyCustomers(mockData.customers);
+  };
+
   const loadDataFromMSSQL = async (serverVal = mssqlServer, dbVal = mssqlDbName, userVal = mssqlUser, passVal = mssqlPass) => {
-    if (!serverVal || !userVal) {
-      setProducts([]);
-      setCustomers([]);
+    if (isTauri && (!serverVal || !userVal)) {
+      if (import.meta.env.DEV) {
+        console.warn("DEV mode: chưa cấu hình MSSQL, đang dùng dữ liệu giả lập từ src/mockData.json");
+        applyMockData();
+      } else {
+        setProducts([]);
+        setCustomers([]);
+      }
       return;
     }
     try {
@@ -562,30 +559,35 @@ function App() {
       }) as string;
       const parsedCusts = JSON.parse(rawCusts);
       if (Array.isArray(parsedCusts)) {
-        setCustomers(parsedCusts);
-        if (parsedCusts.length > 0) {
-          setSelectedCustomer(prev => {
-            const exists = parsedCusts.find(c => c.id === prev.id);
-            if (exists) {
-              setCustomerSearchQuery(exists.name);
-              return exists;
-            }
-            setCustomerSearchQuery(parsedCusts[0].name);
-            return parsedCusts[0];
-          });
-        }
+        applyCustomers(parsedCusts);
       } else {
         setCustomers([]);
       }
     } catch (err) {
-      console.warn("Could not connect to MSSQL, fallback to empty/default arrays:", err);
-      setProducts([]);
-      setCustomers([]);
+      if (import.meta.env.DEV) {
+        console.warn("DEV mode: không kết nối được MSSQL, đang dùng dữ liệu giả lập từ src/mockData.json:", err);
+        applyMockData();
+      } else {
+        console.warn("Could not connect to MSSQL, fallback to empty/default arrays:", err);
+        setProducts([]);
+        setCustomers([]);
+      }
     }
   };
 
   const loadInvoicesFromDB = useCallback(async () => {
-    if (!mssqlServer) return;
+    if (isTauri && !mssqlServer) {
+      if (import.meta.env.DEV) {
+        const filtered = mockData.invoices.filter(h => {
+          const matchCust = !invoiceCustomerQuery || h.TenKhachHang.toLowerCase().includes(invoiceCustomerQuery.toLowerCase()) || (h.DienThoaiKH || "").includes(invoiceCustomerQuery);
+          const matchCode = !invoiceCodeQuery || h.MaHoaDon.toLowerCase().includes(invoiceCodeQuery.toLowerCase());
+          const matchDate = h.NgayHDStr >= invoiceFromDate && h.NgayHDStr <= invoiceToDate;
+          return matchCust && matchCode && matchDate;
+        });
+        setInvoicesList(filtered);
+      }
+      return;
+    }
     setLoadingInvoices(true);
     try {
       const dataStr = await tauriInvoke("fetch_invoices_db", {
@@ -601,14 +603,24 @@ function App() {
       const data = JSON.parse(dataStr);
       setInvoicesList(data);
     } catch (err: any) {
-      console.error(err);
-      showAlert("Lỗi khi tải danh sách hóa đơn từ CSDL: " + err.toString(), "Lỗi", "error");
+      if (import.meta.env.DEV) {
+        console.warn("DEV mode: không tải được hóa đơn MSSQL, đang dùng mockData.json:", err);
+        setInvoicesList(mockData.invoices);
+      } else {
+        console.error(err);
+        showAlert("Lỗi khi tải danh sách hóa đơn từ CSDL: " + err.toString(), "Lỗi", "error");
+      }
     } finally {
       setLoadingInvoices(false);
     }
   }, [mssqlServer, mssqlDbName, mssqlUser, mssqlPass, invoiceFromDate, invoiceToDate, invoiceCustomerQuery, invoiceCodeQuery, showAlert]);
 
   const loadInvoiceDetailsFromDB = useCallback(async (invoiceId: number) => {
+    if (isTauri && !mssqlServer && import.meta.env.DEV) {
+      const details = (mockData.invoiceDetails as Record<string, any[]>)[String(invoiceId)] || [];
+      setSelectedInvoiceDetails(details);
+      return;
+    }
     try {
       const dataStr = await tauriInvoke("fetch_invoice_details_db", {
         server: mssqlServer,
@@ -620,8 +632,13 @@ function App() {
       const data = JSON.parse(dataStr);
       setSelectedInvoiceDetails(data);
     } catch (err: any) {
-      console.error(err);
-      showAlert("Lỗi khi tải chi tiết hóa đơn: " + err.toString(), "Lỗi", "error");
+      if (import.meta.env.DEV) {
+        const details = (mockData.invoiceDetails as Record<string, any[]>)[String(invoiceId)] || [];
+        setSelectedInvoiceDetails(details);
+      } else {
+        console.error(err);
+        showAlert("Lỗi khi tải chi tiết hóa đơn: " + err.toString(), "Lỗi", "error");
+      }
     }
   }, [mssqlServer, mssqlDbName, mssqlUser, mssqlPass, showAlert]);
 
@@ -1975,21 +1992,21 @@ function App() {
   };
 
   const updateCartItem = (index: number, field: 'quantity' | 'price' | 'discount', value: number) => {
-    const cleanValue = Math.max(0, value);
-    if (field === 'quantity' && cleanValue <= 0) {
-      setCart(prev => prev.filter((_, i) => i !== index));
-      if (selectedCartIndex === index) setSelectedCartIndex(null);
+    if (field === 'quantity') {
+      if (!Number.isFinite(value) || value <= 0) {
+        return;
+      }
+      setCart(prev => prev.map((item, i) => i === index ? { ...item, quantity: value } : item));
       return;
     }
-    const newCart = [...cart];
-    if (field === 'quantity') {
-      newCart[index].quantity = cleanValue;
-    } else if (field === 'price') {
-      newCart[index].product = { ...newCart[index].product, price: cleanValue };
-    } else if (field === 'discount') {
-      newCart[index].discount = Math.min(99, cleanValue);
-    }
-    setCart(newCart);
+    const cleanValue = Math.max(0, Number.isFinite(value) ? value : 0);
+    setCart(prev => prev.map((item, i) => {
+      if (i !== index) return item;
+      if (field === 'price') {
+        return { ...item, product: { ...item.product, price: cleanValue } };
+      }
+      return { ...item, discount: Math.min(99, cleanValue) };
+    }));
   };
 
 
@@ -2181,12 +2198,36 @@ function App() {
                             <td className="grid-readonly-cell text-center">{item.product.unit}</td>
                             <td className="text-center" style={{ padding: 0 }}>
                               <input
-                                type="number"
+                                type="text"
+                                inputMode="decimal"
                                 className="grid-input text-center"
-                                value={item.quantity}
-                                onChange={(e) => updateCartItem(idx, 'quantity', Number(e.target.value))}
+                                value={editingQty?.index === idx ? editingQty.value : String(item.quantity)}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  if (!isDecimalDraft(raw)) return;
+                                  setEditingQty({ index: idx, value: raw });
+                                  const parsed = parsePositiveDecimal(raw);
+                                  if (parsed !== null) {
+                                    updateCartItem(idx, 'quantity', parsed);
+                                  }
+                                }}
+                                onBlur={() => {
+                                  if (editingQty?.index === idx) {
+                                    const parsed = parsePositiveDecimal(editingQty.value);
+                                    if (parsed !== null) {
+                                      updateCartItem(idx, 'quantity', parsed);
+                                    }
+                                    setEditingQty(null);
+                                  }
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.currentTarget.blur();
+                                  }
+                                }}
                                 onMouseDown={(e) => e.stopPropagation()}
                                 onFocus={(e) => {
+                                  setEditingQty({ index: idx, value: String(item.quantity) });
                                   e.target.select();
                                   setSelectedProduct(item.product);
                                   setSelectedCartIndex(idx);
@@ -2230,6 +2271,7 @@ function App() {
                                   e.stopPropagation();
                                   setCart(cart.filter((_, i) => i !== idx));
                                   if (selectedCartIndex === idx) setSelectedCartIndex(null);
+                                  if (editingQty?.index === idx) setEditingQty(null);
                                 }}
                                 style={{ color: 'red', cursor: 'pointer', border: 'none', background: 'transparent', fontWeight: 'bold' }}
                                 title="Xóa dòng"
