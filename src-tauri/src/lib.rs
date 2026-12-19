@@ -122,6 +122,28 @@ fn save_settings(app: tauri::AppHandle, settings: String) -> Result<(), String> 
 }
 
 #[tauri::command]
+fn load_pending_invoices(app: tauri::AppHandle) -> Result<String, String> {
+    use tauri::Manager;
+    let app_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let path = app_dir.join("pending_invoices.json");
+    if !path.exists() {
+        return Ok("[]".to_string());
+    }
+    fs::read_to_string(path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn save_pending_invoices(app: tauri::AppHandle, data: String) -> Result<(), String> {
+    use tauri::Manager;
+    let app_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    if !app_dir.exists() {
+        fs::create_dir_all(&app_dir).map_err(|e| e.to_string())?;
+    }
+    let path = app_dir.join("pending_invoices.json");
+    fs::write(path, data).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn open_config_folder(app: tauri::AppHandle) -> Result<(), String> {
     use tauri::Manager;
     let app_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
@@ -1404,6 +1426,8 @@ pub fn run() {
             get_config_path,
             load_settings,
             save_settings,
+            load_pending_invoices,
+            save_pending_invoices,
             open_config_folder,
             test_mssql_connection,
             fetch_products_db,

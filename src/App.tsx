@@ -21,6 +21,14 @@ const tauriInvoke = async (cmd: string, args: any = {}): Promise<any> => {
     localStorage.setItem("setting.json", args.settings);
     return;
   }
+  if (cmd === "load_pending_invoices") {
+    const saved = localStorage.getItem("pending_invoices.json");
+    return saved || "[]";
+  }
+  if (cmd === "save_pending_invoices") {
+    localStorage.setItem("pending_invoices.json", args.data);
+    return;
+  }
   if (cmd === "get_config_path") {
     return "Trình duyệt (localStorage: setting.json)";
   }
@@ -160,7 +168,17 @@ function App() {
 
   // Pending Invoices State
   const [pendingInvoices, setPendingInvoices] = useState<PendingInvoice[]>([]);
+  const pendingInvoicesRef = useRef<PendingInvoice[]>([]);
   const [isPendingModalOpen, setIsPendingModalOpen] = useState(false);
+
+  const updatePendingInvoices = useCallback((updater: (prev: PendingInvoice[]) => PendingInvoice[]) => {
+    const next = updater(pendingInvoicesRef.current);
+    pendingInvoicesRef.current = next;
+    setPendingInvoices(next);
+    tauriInvoke("save_pending_invoices", { data: JSON.stringify(next) }).catch(err => {
+      console.error("Failed to save pending invoices:", err);
+    });
+  }, []);
 
   // Modal for Checkout Review
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
@@ -889,6 +907,22 @@ function App() {
       }
     };
     loadSettingsOnInit();
+  }, []);
+
+  useEffect(() => {
+    const loadPendingOnInit = async () => {
+      try {
+        const rawPending = await tauriInvoke("load_pending_invoices") as string;
+        const parsedPending = JSON.parse(rawPending || "[]");
+        if (Array.isArray(parsedPending)) {
+          pendingInvoicesRef.current = parsedPending;
+          setPendingInvoices(parsedPending);
+        }
+      } catch (err) {
+        console.error("Failed to load pending invoices:", err);
+      }
+    };
+    loadPendingOnInit();
   }, []);
 
   useEffect(() => {
@@ -1873,7 +1907,12 @@ function App() {
       items: [...cart],
       notes: posNotes,
     };
-    setPendingInvoices(prev => [...prev, newPending]);
+    updatePendingInvoices(prev => {
+      const exists = prev.some(p => p.invoiceNo === newPending.invoiceNo);
+      return exists
+        ? prev.map(p => p.invoiceNo === newPending.invoiceNo ? newPending : p)
+        : [...prev, newPending];
+    });
     alert(`Đã tạm lưu hóa đơn ${invoiceNo} thành công!`);
 
     // Reset POS
@@ -1971,6 +2010,9 @@ function App() {
   };
 
   const resetPOSAfterSale = () => {
+    if (pendingInvoicesRef.current.some(p => p.invoiceNo === invoiceNo)) {
+      updatePendingInvoices(prev => prev.filter(p => p.invoiceNo !== invoiceNo));
+    }
     setCart([]);
     setInvoiceNo("HĐ-" + Math.floor(10000 + Math.random() * 90000));
     const defaultCust = customers[0] || { id: '', name: 'Chọn khách hàng...', phone: '', address: '', debt: 0 };
@@ -3838,16 +3880,17 @@ function App() {
                   <thead>
                     <tr>
                       <th style={{ width: '15%' }}>Số HĐ</th>
-                      <th style={{ width: '25%' }}>Thời gian</th>
-                      <th style={{ width: '30%' }}>Khách hàng</th>
-                      <th style={{ width: '15%' }}>Số mặt hàng</th>
+                      <th style={{ width: '23%' }}>Thời gian</th>
+                      <th style={{ width: '26%' }}>Khách hàng</th>
+                      <th style={{ width: '13%' }}>Số mặt hàng</th>
                       <th style={{ width: '15%' }}>Trị giá</th>
+                      <th style={{ width: '8%' }}>Xóa</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pendingInvoices.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="text-center" style={{ padding: '8px' }}>Không có hóa đơn tạm lưu nào.</td>
+                        <td colSpan={6} className="text-center" style={{ padding: '8px' }}>Không có hóa đơn tạm lưu nào.</td>
                       </tr>
                     ) : (
                       pendingInvoices.map((inv) => {
@@ -3863,7 +3906,6 @@ function App() {
                             setSelectedCustomer(inv.customer);
                             setCustomerSearchQuery(inv.customer.name);
                             setPosNotes(inv.notes);
-                            setPendingInvoices(prev => prev.filter(p => p.invoiceNo !== inv.invoiceNo));
                             setIsPendingModalOpen(false);
                             alert(`Đã tải lại hóa đơn ${inv.invoiceNo} thành công!`);
                           }}>
@@ -3872,6 +3914,24 @@ function App() {
                             <td>{inv.customer.name}</td>
                             <td className="text-center">{inv.items.length}</td>
                             <td className="text-right">{formatVND(total)}đ</td>
+                            <td className="text-center">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setCustomConfirm({
+                                    title: "Xác nhận xóa",
+                                    message: `Bạn có chắc chắn muốn xóa hóa đơn tạm ${inv.invoiceNo}?`,
+                                    onConfirm: () => {
+                                      updatePendingInvoices(prev => prev.filter(p => p.invoiceNo !== inv.invoiceNo));
+                                    }
+                                  });
+                                }}
+                                style={{ color: 'red', cursor: 'pointer', border: 'none', background: 'transparent', fontWeight: 'bold' }}
+                                title="Xóa hóa đơn tạm"
+                              >
+                                ✕
+                              </button>
+                            </td>
                           </tr>
                         );
                       })
